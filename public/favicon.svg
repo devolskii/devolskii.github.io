@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- the hat from the drawing, with someone in its shadow; the white rim keeps it visible on dark tabs -->
+  <defs>
+    <path id="hat" d="M27.500 5Q32 2.500 36.500 5Q37 13 42 16Q56 22 57 40H7Q8 22 22 16Q27 13 27.500 5Z"/>
+    <path id="face" d="M12 38H52V46Q51 60 32 60Q13 60 12 46Z"/>
+    <path id="visor" d="M5 41Q32 29 59 41Q60 47 54 47Q32 38 10 47Q4 47 5 41Z"/>
+  </defs>
+  <g fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"><use href="#hat"/><use href="#face"/><use href="#visor"/></g>
+  <use href="#face" fill="#111"/>
+  <use href="#hat" fill="#d9d6ce" stroke="#111" stroke-width="3.500" stroke-linejoin="round"/>
+  <path d="M12 35Q14 25 21 20M16.500 35Q18 29 21 26M52 35Q50 25 43 20" fill="none" stroke="#111" stroke-width="1.600" stroke-linecap="round"/>
+  <use href="#visor" fill="#111"/>
+  <path fill="#a51d1d" stroke="#111" stroke-width="1.500" stroke-linejoin="round" d="M32 14.500L35 22.400L43.400 22.800L36.800 28L39.100 36.200L32 31.500L24.900 36.200L27.200 28L20.600 22.800L29 22.400Z"/>
+  <path fill="#fff" d="M17 46.500L28.500 50Q27 55 22.500 54.500Q18 53.500 17 46.500ZM47 46.500L35.500 50Q37 55 41.500 54.500Q46 53.500 47 46.500Z"/>
+</svg>
