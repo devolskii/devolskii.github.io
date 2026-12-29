@@ -3,7 +3,7 @@ import PageShell from '../components/PageShell.jsx';
 export default function Socials() {
   return (
     <PageShell title="Socials">
-      <p>Placeholder page.</p>
+      <p>It's <a href='https://www.instagram.com/devolskii/'>devolskii</a> everywhere, yep!</p>
     </PageShell>
   );
 }
