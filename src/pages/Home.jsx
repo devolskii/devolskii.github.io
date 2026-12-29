@@ -21,11 +21,11 @@ export default function Home() {
   const [dismissed, setDismissed] = useState(false);
   const touring = phase !== 'rest' && !dismissed;
   const current = elements[index];
-  const idle = useIdleJiggle(elements.length, layout === 'mobile' && !panel);
-  // Mobile: the open panel's object, or whichever has its turn. Desktop: the tour's.
-  const jigglingId = layout === 'mobile'
-    ? panel?.objectId ?? elements[idle]?.id
-    : touring ? current.id : null;
+  const idle = useIdleJiggle(elements.length, !panel && !touring);
+  // The tour's object, the open panel's on mobile, or each in turn while the visitor is idle.
+  let jigglingId = elements[idle]?.id;
+  if (touring) jigglingId = current.id;
+  else if (layout === 'mobile' && panel) jigglingId = panel.objectId;
 
   // A closed panel stays closed until the scroll moves on from its object.
   useEffect(() => {

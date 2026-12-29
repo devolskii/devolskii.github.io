@@ -58,7 +58,7 @@ Alignment:
 - Palette: paper `#f5f2ea` (homepage margins are `#fcfcfc`), ink `#111`, accent dark red `#7d1d1d`. Monospace UI type.
 - Preserve accessibility: `aria-labels`, focus-visible jiggle/outline, sr-only nav, `prefers-reduced-motion`.
 - Only the active layout is mounted, so only its video loads. Switching layouts must unmount the old stage (the `key` in `Home.jsx`).
-- Keep the hover/focus jiggle in CSS, not React state. Only the `.jiggling` class comes from React: the desktop scroll tour, and on mobile the open panel's object or, at rest, each object in turn (`src/hooks/useIdleJiggle.js`, off with `prefers-reduced-motion`).
+- Keep the hover/focus jiggle in CSS, not React state. Only the `.jiggling` class comes from React: the desktop scroll tour, the open panel's object on mobile, and on both layouts each object in turn at a fixed interval once the visitor has been idle, carrying on where it left off (`src/hooks/useIdleJiggle.js`, off with `prefers-reduced-motion`).
 - Touch: the first tap opens an object's panel. On mobile the caption then names that page ("Music, 4 of 8"), so the veil fades out above it and panels stay clear of it. Keep `:hover` rules inside `@media (hover: hover)`, because phones leave `:hover` stuck after a tap.
 
 ## Acceptance checks before calling layout work done
