@@ -1,0 +1,139 @@
+/* devolskii workshop — layered manga homepage
+   Fit contract: .stage keeps the artwork aspect ratio and scales uniformly
+   until it is as large as possible with nothing cropped; leftover space is
+   plain near-white margin. Never crop, never stretch. See CLAUDE.md. */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#f5f2ea;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+body.home{background:#fcfcfc}
+/* the page scrolls to drive the tour, under a fixed stage; a visible scrollbar would shrink the stage */
+html:has(body.home){scrollbar-width:none}
+html:has(body.home)::-webkit-scrollbar{display:none}
+html:has(dialog:modal){overflow:hidden}
+/* sideways swipes belong to the drawer, not to the browser's scrolling or history */
+body.home,.panel-body{touch-action:pan-y pinch-zoom}
+html:has(body.home){overscroll-behavior-x:none}
+.scroll-length{height:calc(var(--stops)*80vh + 100vh)}
+.wrap{position:fixed;inset:0;overflow:hidden}
+.stage,.menu-frame{position:absolute;left:50%;top:50%;translate:-50% -50%;}
+.stage{background:#f5f2ea}
+.stage--desktop{width:min(100vw,calc(100vh*16/9));width:min(100dvw,calc(100dvh*16/9));aspect-ratio:16/9}
+.stage--mobile{width:min(100vw,calc(100vh*9/16));width:min(100dvw,calc(100dvh*9/16));aspect-ratio:9/16}
+.base,.loop{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.loop{z-index:1}
+.hotspot{position:absolute;display:block;pointer-events:none;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.hotspot .hit{position:absolute;inset:0;pointer-events:auto;cursor:pointer}
+.hotspot img{width:100%;height:100%;display:block;pointer-events:none;transform-origin:var(--origin,50% 80%);transition:filter .18s ease;will-change:transform}
+.hotspot .tag{position:absolute;left:50%;bottom:3%;transform:translate(-50%,8px) rotate(-1.5deg);background:#111;color:#f5f2ea;
+  border:2px solid #f5f2ea;box-shadow:4px 4px 0 #7d1d1d;padding:.28em .6em;font-size:clamp(10px,1.35vw,15px);font-weight:700;
+  letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease}
+.stage--mobile .tag{font-size:clamp(10px,3.4vw,15px)}
+.hotspot--title .tag{bottom:auto;top:88%}
+.hotspot--person .tag{bottom:16%} /* clear of the laptop and MPC in front */
+@keyframes jiggle{0%{transform:rotate(0) scale(1)}25%{transform:rotate(-1.3deg) scale(1.035) translateY(-.7%)}
+  55%{transform:rotate(1.1deg) scale(1.045) translateY(-1%)}80%{transform:rotate(-.6deg) scale(1.04)}100%{transform:rotate(0) scale(1.035) translateY(-.6%)}}
+.hotspot:focus-visible .layer,.hotspot.tapped .layer{animation:jiggle .45s ease-in-out infinite;filter:drop-shadow(6px 8px 0 rgba(17,17,17,.35))}
+.hotspot:focus-visible .tag,.hotspot.tapped .tag{opacity:1;transform:translate(-50%,0) rotate(-1.5deg)}
+/* title and person (.hotspot--drawn): hidden at rest, because they are part of the base */
+.hotspot .under{position:absolute;inset:0}
+.hotspot--drawn .layer{position:relative}
+.hotspot--drawn img{opacity:0;transition:none}
+.hotspot--drawn:focus-visible img,.hotspot--drawn.tapped img{opacity:1}
+.hotspot--title:focus-visible .layer,.hotspot--title.tapped .layer{animation-name:jiggle-title}
+@keyframes jiggle-title{0%,100%{transform:rotate(0) scale(1.008)}25%{transform:rotate(-.35deg) scale(1.016)}
+  55%{transform:rotate(.3deg) scale(1.02)}80%{transform:rotate(-.15deg) scale(1.016)}}
+/* person: the biggest cutout, so smaller angles move it about as far as the other objects */
+.hotspot--person:focus-visible .layer,.hotspot--person.tapped .layer{animation-name:jiggle-person}
+@keyframes jiggle-person{0%,100%{transform:rotate(0) scale(1.012)}25%{transform:rotate(-.6deg) scale(1.02)}
+  55%{transform:rotate(.5deg) scale(1.024)}80%{transform:rotate(-.25deg) scale(1.02)}}
+.hotspot:focus-visible{outline:3px dashed #7d1d1d;outline-offset:-3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+/* real pointers only: phones keep :hover stuck after a tap, so touch uses .tapped */
+@media (hover:hover){
+  .hotspot:hover .layer{animation:jiggle .45s ease-in-out infinite;filter:drop-shadow(6px 8px 0 rgba(17,17,17,.35))}
+  .hotspot:hover .tag{opacity:1;transform:translate(-50%,0) rotate(-1.5deg)}
+  .hotspot--drawn:hover img{opacity:1}
+  .hotspot--title:hover .layer{animation-name:jiggle-title}
+  .hotspot--person:hover .layer{animation-name:jiggle-person}
+}
+@media (prefers-reduced-motion:reduce){
+  .hotspot:focus-visible .layer,.hotspot.tapped .layer{animation:none;transform:scale(1.03)}
+  .hotspot--drawn:focus-visible .layer,.hotspot--drawn.tapped .layer{animation:none;transform:scale(1.015)}
+}
+@media (prefers-reduced-motion:reduce) and (hover:hover){
+  .hotspot:hover .layer{animation:none;transform:scale(1.03)}
+  .hotspot--drawn:hover .layer{animation:none;transform:scale(1.015)}
+}
+/* homepage panel: a subpage in a speech balloon, its tail aimed at the clicked object */
+.panel{position:fixed;inset:0;z-index:12;height:fit-content;width:min(640px,calc(100vw - 60px));max-width:none;max-height:none;margin:auto;padding:0;border:0;background:none;color:#111;overflow:visible}
+.panel::backdrop,.panel-veil,.drawer::backdrop{background:rgba(252,252,252,.74)}
+.panel-veil{position:fixed;inset:0;z-index:10}
+.panel-body{min-height:min(300px,60vh);
+  /* never taller than the artwork, so it stays clear of the caption below */
+  max-height:calc(100vh - 2*max(38px,(100vh - 100vw*16/9)/2));max-height:calc(100dvh - 2*max(38px,(100dvh - 100dvw*16/9)/2));overflow:auto;
+  padding:2rem;background:#f5f2ea;border:3px solid #111;box-shadow:8px 8px 0 #7d1d1d;line-height:1.6;overflow-wrap:break-word}
+.panel-body h1{margin:0 3rem 1.25rem 0;font-size:clamp(1.4rem,5vw,2rem);line-height:1.15;text-transform:uppercase;letter-spacing:.08em}
+.panel-body a{color:#7d1d1d;font-weight:700}
+.panel-close{position:absolute;top:3px;right:3px;width:48px;height:48px;padding:14px;border:0;background:#f5f2ea;color:#111;cursor:pointer}
+.panel-close svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:3}
+.panel-close:focus-visible{outline:3px dashed #7d1d1d;outline-offset:-6px}
+.panel-tail{position:absolute;width:44px;height:27px;transform-origin:0 0;overflow:visible;pointer-events:none;fill:#f5f2ea;stroke:#111;stroke-width:3;stroke-linejoin:round}
+@media (hover:hover){.panel-close:hover{background:#111;color:#f5f2ea}}
+@media (prefers-reduced-motion:no-preference){
+  .panel[open]{animation:panel-open .2s cubic-bezier(.2,.9,.3,1.15)}
+  .panel[open]::backdrop,.panel-veil{animation:panel-fade .2s ease-out}
+}
+@keyframes panel-open{from{opacity:0;transform:scale(.8)}}
+@keyframes panel-fade{from{opacity:0}}
+/* loading screen: first visit, and while swapping layouts */
+.loader{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#fcfcfc;transition:opacity .2s ease-out,visibility 0s}
+.loader img{width:min(400px,84vw,80vh);height:auto}
+.loader--done{opacity:0;visibility:hidden;transition:opacity .35s ease-in,visibility 0s .35s}
+/* menu and scroll progress */
+/* .menu-frame is the same box as the stage, but above the veil, so the button sits in the image's corner */
+.menu-frame{position:fixed;z-index:11;pointer-events:none}
+.menu-button{position:absolute;top:4px;left:4px;width:68px;height:68px;padding:8px;border:0;background:none;color:#111;cursor:pointer;pointer-events:auto}
+.menu-button svg{display:block;width:100%;height:100%}
+.menu{position:fixed;inset:var(--menu-top) auto auto var(--menu-left);margin:0;padding:.5rem 0;pointer-events:auto;max-height:calc(100vh - var(--menu-top) - 24px);max-height:calc(100dvh - var(--menu-top) - 24px);overflow:auto;
+  border:3px solid #111;background:#f5f2ea;box-shadow:6px 6px 0 #7d1d1d}
+.menu a,.drawer a{display:block;padding:.75rem 2rem .75rem 1.25rem;font-size:1.2rem;color:#111;font-weight:700;text-decoration:none}
+.menu-button:focus-visible{outline:3px dashed #7d1d1d;outline-offset:-3px}
+.menu a:focus-visible,.drawer a:focus-visible{outline:3px dashed #7d1d1d;outline-offset:-4px}
+@media (hover:hover){.menu-button:hover{color:#7d1d1d}.menu a:hover{background:#111;color:#f5f2ea}}
+/* caption: part of the drawing, above the base and loop but behind the objects.
+   Where the window leaves a strip under the artwork, it moves down to straddle the edge. */
+@font-face{font-family:Knewave;src:url(../fonts/knewave.woff2) format('woff2');font-display:block}
+.stage{overflow:visible;clip-path:inset(0 0 -100px)}
+.caption{--strip:calc((100vh - 100vw*var(--shape))/2 - 6px);--drop:clamp(0px,var(--strip),var(--max-drop));
+  position:absolute;inset:auto 0 0;z-index:2;container-type:inline-size;height:0;pointer-events:none;translate:0 var(--drop);transition:opacity .35s ease-out}
+@supports (height:1dvh){.caption{--strip:calc((100dvh - 100dvw*var(--shape))/2 - 6px)}}
+.caption--mobile{--shape:16/9;--max-drop:4.5vw}
+.caption--desktop{--shape:9/16;--max-drop:1.6vw}
+.caption--hidden{opacity:0}
+.caption img{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block}
+.caption p{position:absolute;left:0;right:0;bottom:calc(6px + .9cqw + var(--drop)*.2);margin:0;text-align:center;white-space:nowrap;line-height:1.2;
+  font-family:Knewave,cursive;font-size:min(5.2cqw + var(--drop)*.6,166cqw/var(--chars));rotate:-1.3deg; /* small enough to clear the headphones and books */
+  background:url(ink.svg) 0 0/9em auto;-webkit-background-clip:text;background-clip:text;color:transparent;filter:url(#dry-brush)}
+/* credit, mobile: one small line, or two bigger ones once the strip has room for the second */
+.caption .credit{--room:calc(var(--strip) - 6vw);white-space:normal;line-height:1.1;font-size:clamp(3.4cqw,3.4cqw + var(--room)*2,5.1cqw);
+  translate:0 clamp(0px,var(--room)*8,3.3vw + 6px)}
+.credit span{display:inline-block;white-space:nowrap}
+/* credit, desktop: between the books and the headphones */
+.caption--desktop .credit{left:12%;bottom:calc(6px + .3cqw);font-size:calc(2.1cqw + var(--drop)*.2);rotate:-.6deg;translate:none}
+.caption-symbol{height:.95em;width:auto;vertical-align:-.12em;fill:#7d1d1d}
+/* mobile menu: stays rendered off screen, so a finger can drag it in before it opens */
+.drawer{display:block;visibility:hidden;position:fixed;inset:0 auto 0 0;z-index:25;width:min(78vw,300px);height:100%;max-width:none;max-height:none;margin:0;padding:0;
+  border:0;border-right:3px solid #111;background:#f5f2ea;overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;
+  transform:translateX(-100%);transition:transform .25s ease-out,visibility 0s .25s}
+.drawer[open],.drawer--dragging{visibility:visible;box-shadow:6px 0 0 #7d1d1d}
+.drawer[open]{transform:none;transition:transform .25s ease-out}
+.drawer.drawer--dragging{transition:none}
+.drawer:focus{outline:none}
+.drawer nav{box-sizing:border-box;min-height:100%;padding:max(1.5rem,env(safe-area-inset-top)) 0 1.5rem env(safe-area-inset-left)}
+.drawer a{padding-block:1rem}
+@media (prefers-reduced-motion:reduce){.drawer,.drawer[open]{transition:none}}
+.progress{position:fixed;inset:auto 0 0;z-index:20;height:6px;background:rgba(17,17,17,.18);pointer-events:none}
+.progress div{height:100%;background:#7d1d1d;transform:scaleX(0);transform-origin:0 50%}
+/* subpages opened on their own */
+.page{max-width:760px;margin:8vh auto;padding:2rem;background:#f5f2ea;color:#111;border:3px solid #111;box-shadow:8px 8px 0 #7d1d1d}
+.page h1{text-transform:uppercase;letter-spacing:.08em}.page a{color:#7d1d1d;font-weight:700}
