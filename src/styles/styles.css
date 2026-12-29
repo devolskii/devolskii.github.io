@@ -102,10 +102,10 @@ html:has(body.home){overscroll-behavior-x:none}
 @media (hover:hover){.menu-button:hover{color:#7d1d1d}.menu a:hover{background:#111;color:#f5f2ea}}
 /* mobile: leave the caption at the bottom of the artwork readable while a panel is open */
 .panel--mobile::backdrop,.panel-veil--mobile{background:linear-gradient(to top,transparent calc(max(0px,(100vh - 100vw*16/9)/2) + 7vw),rgba(252,252,252,.74) calc(max(0px,(100vh - 100vw*16/9)/2) + 14vw))}
-.panel--mobile .panel-body{max-height:calc(100vh - 2*(max(0px,(100vh - 100vw*16/9)/2) + 12vw))}
+.panel--mobile .panel-body{max-height:calc(100vh - 2*(max(0px,(100vh - 100vw*16/9)/2) + 14vw))}
 @supports (height:1dvh){
   .panel--mobile::backdrop,.panel-veil--mobile{background:linear-gradient(to top,transparent calc(max(0px,(100dvh - 100dvw*16/9)/2) + 7vw),rgba(252,252,252,.74) calc(max(0px,(100dvh - 100dvw*16/9)/2) + 14vw))}
-  .panel--mobile .panel-body{max-height:calc(100dvh - 2*(max(0px,(100dvh - 100dvw*16/9)/2) + 12vw))}
+  .panel--mobile .panel-body{max-height:calc(100dvh - 2*(max(0px,(100dvh - 100dvw*16/9)/2) + 14vw))}
 }
 /* caption: part of the drawing, above the base and loop but behind the objects.
    Where the window leaves a strip under the artwork, it moves down to straddle the edge. */
@@ -119,12 +119,12 @@ html:has(body.home){overscroll-behavior-x:none}
 .caption--hidden{opacity:0}
 .caption img{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block}
 .caption p{position:absolute;left:0;right:0;bottom:calc(6px + .9cqw + var(--drop)*.2);margin:0;text-align:center;white-space:nowrap;line-height:1.2;
-  font-family:Knewave,cursive;font-size:min(5.2cqw + var(--drop)*.6,166cqw/var(--chars));rotate:-1.3deg; /* small enough to clear the headphones and books */
+  font-family:Knewave,cursive;rotate:-1.3deg;
   background:url(ink.svg) 0 0/9em auto;-webkit-background-clip:text;background-clip:text;color:transparent;filter:url(#dry-brush)}
-/* credit, mobile: one small line, or two bigger ones once the strip has room for the second */
-.caption .credit{--room:calc(var(--strip) - 6vw);white-space:normal;line-height:1.1;font-size:clamp(3.4cqw,3.4cqw + var(--room)*2,5.1cqw);
-  translate:0 clamp(0px,var(--room)*8,3.3vw + 6px)}
-.credit span{display:inline-block;white-space:nowrap}
+/* mobile: the credit in small print under the line; both sink into the strip once there is room */
+.caption--mobile p{--sink:clamp(0px,var(--strip) - var(--max-drop),2.6vw);translate:0 var(--sink);bottom:calc(3cqw + var(--drop)*.5);
+  font-size:min(4.5cqw + var(--drop)*.75,166cqw/var(--chars))} /* small enough to clear the headphones and books */
+.caption--mobile .credit{bottom:calc(.5cqw + var(--drop)*.1);font-size:max(10px,2.7cqw);rotate:-.6deg;background:none;color:#111;filter:none}
 /* credit, desktop: between the books and the headphones */
 .caption--desktop .credit{left:12%;bottom:calc(6px + .3cqw);font-size:calc(2.1cqw + var(--drop)*.2);rotate:-.6deg;translate:none}
 .caption-symbol{height:.95em;width:auto;vertical-align:-.12em;fill:#7d1d1d}

@@ -8,40 +8,25 @@ const symbol = (
   </svg>
 );
 
-// The credit breaks between the two halves when the line is too narrow.
-const credit = (
-  <>
-    <span>made with {symbol} intent by devolskii</span> <span>using Claude Code</span>
-  </>
-);
-
-const place = (elements, index) => `${elements[index].label}, ${index + 1} of ${elements.length}`;
-
-function mobileText(elements, { index, phase, passed }) {
-  if (index === 0 && phase === 'rest' && !passed) return 'Scroll to look around';
-  // The drawer only answers to touch, so don't promise it to a mouse.
-  if (index === elements.length - 1 && passed && navigator.maxTouchPoints > 0) {
-    return 'Swipe from the left for the menu';
-  }
-  return place(elements, index);
-}
+const credit = <>made with {symbol} intent by devolskii using Claude Code</>;
 
 // Brush lettering at the bottom of the artwork, matching the title: the drawing is
 // rubbed out behind it, and objects such as the headphones stay in front.
-// Mobile always shows a line. Desktop shows only the credit, at the end of the tour.
+// Mobile always shows a line, with the credit in small print under it.
+// Desktop shows only the credit, at the end of the tour.
 export default function Caption({ layout, elements, tour, openId }) {
-  const opened = elements.findIndex(({ id }) => id === openId); // by a tap, wherever the tour is
-  let text = null;
-  if (layout === 'mobile' && opened >= 0) text = place(elements, opened);
-  else if (layout === 'mobile' && !tour.ended) text = mobileText(elements, tour);
-  const shown = text || tour.ended;
+  const mobile = layout === 'mobile';
+  const opened = elements.findIndex(({ id }) => id === openId);
+  const text = opened >= 0
+    ? `${elements[opened].label}, ${opened + 1} of ${elements.length}`
+    : 'Tap items to explore';
+  const shown = mobile || tour.ended;
   // Screen readers have SrNav, the panels and the sr-only credit in Home instead.
   return (
     <div className={`caption caption--${layout}${shown ? '' : ' caption--hidden'}`} aria-hidden="true">
       <img src={assetUrl(`assets/${layout}/caption-erase.svg`)} alt="" draggable={false} />
-      {text
-        ? <p key="line" style={{ '--chars': text.length }}>{text}</p>
-        : <p key="credit" className="credit">{credit}</p>}
+      {mobile && <p style={{ '--chars': text.length }}>{text}</p>}
+      <p className="credit">{credit}</p>
       {/* Roughens the letter edges like a dry brush. */}
       <svg width="0" height="0">
         <filter id="dry-brush" x="-5%" y="-15%" width="110%" height="130%">

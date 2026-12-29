@@ -15,7 +15,7 @@ export default function Home() {
   const layout = useLoadedLayout();
   const { elements } = hotspots[layout];
   const [panel, openPanel, closePanel] = usePanelHistory(); // opened by a click
-  const tour = useScrollTour(elements.length); // opened by scrolling
+  const tour = useScrollTour(elements.length, layout === 'desktop'); // opened by scrolling, desktop only
   const { index, phase } = tour;
   const [dismissed, setDismissed] = useState(false);
   const touring = phase !== 'rest' && !dismissed;
@@ -47,9 +47,13 @@ export default function Home() {
       )}
       <SrNav />
       <footer className="sr-only">Made with intent by devolskii using Claude Code</footer>
-      <ScrollProgress />
-      {/* Gives the page its scroll length; the artwork itself never moves. */}
-      <div className="scroll-length" style={{ '--stops': tourStops(elements.length) }} aria-hidden="true" />
+      {layout === 'desktop' && (
+        <>
+          <ScrollProgress />
+          {/* Gives the page its scroll length; the artwork itself never moves. Mobile doesn't scroll. */}
+          <div className="scroll-length" style={{ '--stops': tourStops(elements.length) }} aria-hidden="true" />
+        </>
+      )}
     </>
   );
 }
