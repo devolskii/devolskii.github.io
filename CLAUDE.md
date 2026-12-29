@@ -58,14 +58,14 @@ Alignment:
 - Palette: paper `#f5f2ea` (homepage margins are `#fcfcfc`), ink `#111`, accent dark red `#7d1d1d`. Monospace UI type.
 - Preserve accessibility: `aria-labels`, focus-visible jiggle/outline, sr-only nav, `prefers-reduced-motion`.
 - Only the active layout is mounted, so only its video loads. Switching layouts must unmount the old stage (the `key` in `Home.jsx`).
-- Keep the hover/focus jiggle in CSS, not React state. Only the touch "tapped" state is in React.
-- Touch: the first tap jiggles an object, a second tap opens its panel, and a tap anywhere else stops it. Keep `:hover` rules inside `@media (hover: hover)`, because phones leave `:hover` stuck after a tap.
+- Keep the hover/focus jiggle in CSS, not React state. Only the scroll tour's `.jiggling` class comes from React.
+- Touch: the first tap opens an object's panel. On mobile the caption then names that page ("Music, 4 of 8"), so the veil fades out above it and panels stay clear of it. Keep `:hover` rules inside `@media (hover: hover)`, because phones leave `:hover` stuck after a tap.
 
 ## Acceptance checks before calling layout work done
 
 Test the production build (`npm run build` + `npm run preview`), not just the dev server. Screenshot or resize-test at: 2560x1080 (21:9), 1920x1080, 1366x768, 1024x768 (4:3), 800x800 (square), 768x1024 (3:4), 390x844, 360x800. At every size verify:
 - The entire artwork is visible and centered, touching two opposite screen edges (all four only when the window matches its ratio); no visible scrollbars, and the stage does not move while scrolling
 - No stretching: circles stay circular, lettering keeps its proportions
-- Layers stay glued to the drawing at rest; hover/tap jiggle and labels work across the whole visible shape of every object, not just at one spot
+- Layers stay glued to the drawing at rest; hover jiggle, labels and taps work across the whole visible shape of every object, not just at one spot
 - Correct layout for the shape, and only that layout's video is loaded
 - No console errors or 404s, including when served under a subpath like `/repo/`

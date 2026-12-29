@@ -12,7 +12,7 @@ npm run preview  # check the build
 - Homepage: `src/pages/Home.jsx`. Desktop (16:9) and mobile (9:16) artwork, picked by viewport shape.
 - Links, labels and positions: `src/data/hotspots.json`. `box_pct` is [left, top, width, height] in % of the stage.
 - Subpages: `src/pages/`, currently placeholders. They open in a panel on the homepage and also work at their own URL.
-- Touch devices: the first tap shows the label, the second opens the panel.
+- Touch devices: one tap opens an object's panel.
 
 - Original supplied artwork: `artwork-originals/` (backup, not deployed).
 

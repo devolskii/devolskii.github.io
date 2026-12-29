@@ -15,20 +15,25 @@ const credit = (
   </>
 );
 
+const place = (elements, index) => `${elements[index].label}, ${index + 1} of ${elements.length}`;
+
 function mobileText(elements, { index, phase, passed }) {
   if (index === 0 && phase === 'rest' && !passed) return 'Scroll to look around';
   // The drawer only answers to touch, so don't promise it to a mouse.
   if (index === elements.length - 1 && passed && navigator.maxTouchPoints > 0) {
     return 'Swipe from the left for the menu';
   }
-  return `${elements[index].label}, ${index + 1} of ${elements.length}`;
+  return place(elements, index);
 }
 
 // Brush lettering at the bottom of the artwork, matching the title: the drawing is
 // rubbed out behind it, and objects such as the headphones stay in front.
 // Mobile always shows a line. Desktop shows only the credit, at the end of the tour.
-export default function Caption({ layout, elements, tour }) {
-  const text = tour.ended || layout === 'desktop' ? null : mobileText(elements, tour);
+export default function Caption({ layout, elements, tour, openId }) {
+  const opened = elements.findIndex(({ id }) => id === openId); // by a tap, wherever the tour is
+  let text = null;
+  if (layout === 'mobile' && opened >= 0) text = place(elements, opened);
+  else if (layout === 'mobile' && !tour.ended) text = mobileText(elements, tour);
   const shown = text || tour.ended;
   // Screen readers have SrNav, the panels and the sr-only credit in Home instead.
   return (

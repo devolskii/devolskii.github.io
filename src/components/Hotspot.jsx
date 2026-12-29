@@ -1,12 +1,12 @@
 import { assetUrl } from '../assetUrl.js';
 
-export default function Hotspot({ element, tapped, onClick }) {
+export default function Hotspot({ element, jiggling, onClick }) {
   const { id, label, href, z, origin, box_pct: box, layer, under, hit } = element;
   const [left, top, width, height] = box.map((n) => `${n}%`);
 
   return (
     <a
-      className={`hotspot hotspot--${id}${under ? ' hotspot--drawn' : ''}${tapped ? ' tapped' : ''}`}
+      className={`hotspot hotspot--${id}${under ? ' hotspot--drawn' : ''}${jiggling ? ' jiggling' : ''}`}
       href={href}
       aria-label={label}
       aria-haspopup="dialog"

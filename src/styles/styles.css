@@ -32,23 +32,23 @@ html:has(body.home){overscroll-behavior-x:none}
 .hotspot--person .tag{bottom:16%} /* clear of the laptop and MPC in front */
 @keyframes jiggle{0%{transform:rotate(0) scale(1)}25%{transform:rotate(-1.3deg) scale(1.035) translateY(-.7%)}
   55%{transform:rotate(1.1deg) scale(1.045) translateY(-1%)}80%{transform:rotate(-.6deg) scale(1.04)}100%{transform:rotate(0) scale(1.035) translateY(-.6%)}}
-.hotspot:focus-visible .layer,.hotspot.tapped .layer{animation:jiggle .45s ease-in-out infinite;filter:drop-shadow(6px 8px 0 rgba(17,17,17,.35))}
-.hotspot:focus-visible .tag,.hotspot.tapped .tag{opacity:1;transform:translate(-50%,0) rotate(-1.5deg)}
+.hotspot:focus-visible .layer,.hotspot.jiggling .layer{animation:jiggle .45s ease-in-out infinite;filter:drop-shadow(6px 8px 0 rgba(17,17,17,.35))}
+.hotspot:focus-visible .tag,.hotspot.jiggling .tag{opacity:1;transform:translate(-50%,0) rotate(-1.5deg)}
 /* title and person (.hotspot--drawn): hidden at rest, because they are part of the base */
 .hotspot .under{position:absolute;inset:0}
 .hotspot--drawn .layer{position:relative}
 .hotspot--drawn img{opacity:0;transition:none}
-.hotspot--drawn:focus-visible img,.hotspot--drawn.tapped img{opacity:1}
-.hotspot--title:focus-visible .layer,.hotspot--title.tapped .layer{animation-name:jiggle-title}
+.hotspot--drawn:focus-visible img,.hotspot--drawn.jiggling img{opacity:1}
+.hotspot--title:focus-visible .layer,.hotspot--title.jiggling .layer{animation-name:jiggle-title}
 @keyframes jiggle-title{0%,100%{transform:rotate(0) scale(1.008)}25%{transform:rotate(-.35deg) scale(1.016)}
   55%{transform:rotate(.3deg) scale(1.02)}80%{transform:rotate(-.15deg) scale(1.016)}}
 /* person: the biggest cutout, so smaller angles move it about as far as the other objects */
-.hotspot--person:focus-visible .layer,.hotspot--person.tapped .layer{animation-name:jiggle-person}
+.hotspot--person:focus-visible .layer,.hotspot--person.jiggling .layer{animation-name:jiggle-person}
 @keyframes jiggle-person{0%,100%{transform:rotate(0) scale(1.012)}25%{transform:rotate(-.6deg) scale(1.02)}
   55%{transform:rotate(.5deg) scale(1.024)}80%{transform:rotate(-.25deg) scale(1.02)}}
 .hotspot:focus-visible{outline:3px dashed #7d1d1d;outline-offset:-3px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-/* real pointers only: phones keep :hover stuck after a tap, so touch uses .tapped */
+/* real pointers only: phones keep :hover stuck after a tap, so touch gets no hover styles */
 @media (hover:hover){
   .hotspot:hover .layer{animation:jiggle .45s ease-in-out infinite;filter:drop-shadow(6px 8px 0 rgba(17,17,17,.35))}
   .hotspot:hover .tag{opacity:1;transform:translate(-50%,0) rotate(-1.5deg)}
@@ -57,8 +57,8 @@ html:has(body.home){overscroll-behavior-x:none}
   .hotspot--person:hover .layer{animation-name:jiggle-person}
 }
 @media (prefers-reduced-motion:reduce){
-  .hotspot:focus-visible .layer,.hotspot.tapped .layer{animation:none;transform:scale(1.03)}
-  .hotspot--drawn:focus-visible .layer,.hotspot--drawn.tapped .layer{animation:none;transform:scale(1.015)}
+  .hotspot:focus-visible .layer,.hotspot.jiggling .layer{animation:none;transform:scale(1.03)}
+  .hotspot--drawn:focus-visible .layer,.hotspot--drawn.jiggling .layer{animation:none;transform:scale(1.015)}
 }
 @media (prefers-reduced-motion:reduce) and (hover:hover){
   .hotspot:hover .layer{animation:none;transform:scale(1.03)}
@@ -100,6 +100,13 @@ html:has(body.home){overscroll-behavior-x:none}
 .menu-button:focus-visible{outline:3px dashed #7d1d1d;outline-offset:-3px}
 .menu a:focus-visible,.drawer a:focus-visible{outline:3px dashed #7d1d1d;outline-offset:-4px}
 @media (hover:hover){.menu-button:hover{color:#7d1d1d}.menu a:hover{background:#111;color:#f5f2ea}}
+/* mobile: leave the caption at the bottom of the artwork readable while a panel is open */
+.panel--mobile::backdrop,.panel-veil--mobile{background:linear-gradient(to top,transparent calc(max(0px,(100vh - 100vw*16/9)/2) + 7vw),rgba(252,252,252,.74) calc(max(0px,(100vh - 100vw*16/9)/2) + 14vw))}
+.panel--mobile .panel-body{max-height:calc(100vh - 2*(max(0px,(100vh - 100vw*16/9)/2) + 12vw))}
+@supports (height:1dvh){
+  .panel--mobile::backdrop,.panel-veil--mobile{background:linear-gradient(to top,transparent calc(max(0px,(100dvh - 100dvw*16/9)/2) + 7vw),rgba(252,252,252,.74) calc(max(0px,(100dvh - 100dvw*16/9)/2) + 14vw))}
+  .panel--mobile .panel-body{max-height:calc(100dvh - 2*(max(0px,(100dvh - 100dvw*16/9)/2) + 12vw))}
+}
 /* caption: part of the drawing, above the base and loop but behind the objects.
    Where the window leaves a strip under the artwork, it moves down to straddle the edge. */
 @font-face{font-family:Knewave;src:url(../fonts/knewave.woff2) format('woff2');font-display:block}

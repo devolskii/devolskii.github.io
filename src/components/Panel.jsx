@@ -81,7 +81,7 @@ export default function Panel({ objectId, page, byPointer, layout, modal = false
     <dialog
       ref={ref}
       open={modal ? undefined : true}
-      className="panel"
+      className={`panel panel--${layout}`}
       aria-labelledby="panel-title"
       style={tail && { transformOrigin: `${tail.x}px ${tail.y}px` }}
       onClose={() => {
@@ -117,7 +117,7 @@ export default function Panel({ objectId, page, byPointer, layout, modal = false
   if (modal) return dialog;
   return (
     <>
-      <div className="panel-veil" onClick={onClose} />
+      <div className={`panel-veil panel-veil--${layout}`} onClick={onClose} />
       {dialog}
     </>
   );

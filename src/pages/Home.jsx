@@ -36,7 +36,7 @@ export default function Home() {
     <>
       <main className="wrap">
         {/* The key remounts the stage, so the old layout's video is dropped. */}
-        <Stage key={layout} layout={layout} tour={tour} touringId={touring ? current.id : null} onOpen={openFromClick} />
+        <Stage key={layout} layout={layout} tour={tour} touringId={touring ? current.id : null} openId={panel?.objectId} onOpen={openFromClick} />
       </main>
       {layout === 'mobile'
         ? <Drawer elements={elements} onOpen={openFromClick} />
