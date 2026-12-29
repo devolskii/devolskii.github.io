@@ -6,6 +6,7 @@ import ScrollProgress from '../components/ScrollProgress.jsx';
 import SrNav from '../components/SrNav.jsx';
 import Stage from '../components/Stage.jsx';
 import hotspots from '../data/hotspots.json';
+import { useIdleJiggle } from '../hooks/useIdleJiggle.js';
 import { useLoadedLayout } from '../hooks/useLoadedLayout.js';
 import { usePanelHistory } from '../hooks/usePanelHistory.js';
 import { tourStops, useScrollTour } from '../hooks/useScrollTour.js';
@@ -20,6 +21,11 @@ export default function Home() {
   const [dismissed, setDismissed] = useState(false);
   const touring = phase !== 'rest' && !dismissed;
   const current = elements[index];
+  const idle = useIdleJiggle(elements.length, layout === 'mobile' && !panel);
+  // Mobile: the open panel's object, or whichever has its turn. Desktop: the tour's.
+  const jigglingId = layout === 'mobile'
+    ? panel?.objectId ?? elements[idle]?.id
+    : touring ? current.id : null;
 
   // A closed panel stays closed until the scroll moves on from its object.
   useEffect(() => {
@@ -36,7 +42,7 @@ export default function Home() {
     <>
       <main className="wrap">
         {/* The key remounts the stage, so the old layout's video is dropped. */}
-        <Stage key={layout} layout={layout} tour={tour} touringId={touring ? current.id : null} openId={panel?.objectId} onOpen={openFromClick} />
+        <Stage key={layout} layout={layout} tour={tour} jigglingId={jigglingId} openId={panel?.objectId} onOpen={openFromClick} />
       </main>
       {layout === 'mobile'
         ? <Drawer elements={elements} onOpen={openFromClick} />

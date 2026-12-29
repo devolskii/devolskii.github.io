@@ -5,7 +5,7 @@ import Caption from './Caption.jsx';
 import Hotspot from './Hotspot.jsx';
 import LoopVideo from './LoopVideo.jsx';
 
-export default function Stage({ layout, tour, touringId, openId, onOpen }) {
+export default function Stage({ layout, tour, jigglingId, openId, onOpen }) {
   // Opens the page in a panel, on the first click or tap.
   function handleClick(event, element) {
     if (!opensInPlace(event)) return;
@@ -26,7 +26,7 @@ export default function Stage({ layout, tour, touringId, openId, onOpen }) {
         <Hotspot
           key={element.id}
           element={element}
-          jiggling={touringId === element.id}
+          jiggling={jigglingId === element.id}
           onClick={(event) => handleClick(event, element)}
         />
       ))}
